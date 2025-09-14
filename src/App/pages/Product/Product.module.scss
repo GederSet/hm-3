@@ -1,0 +1,26 @@
+@import 'styles/vars';
+
+.product {
+  padding: calc(60px + var(--header-height)) 0 100px 0;
+  // .product__container
+
+  &__container {
+    max-width: $container-width;
+    padding: 0 15px;
+    margin: 0 auto;
+  }
+
+  &__back-link {
+    margin-bottom: 32px;
+  }
+
+  &__info {
+    margin-bottom: 48px;
+  }
+}
+
+@media (max-width: $media-query-425) {
+  .product {
+    padding-bottom: 50px;
+  }
+}
