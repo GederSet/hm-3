@@ -2,6 +2,7 @@ import cn from 'classnames'
 import { routes } from 'config/routes/routesMask'
 import React from 'react'
 import { Link } from 'react-router'
+import { addProductToBasket } from 'utils/addProductToBasket'
 import Text from '../Text'
 import s from './Card.module.scss'
 
@@ -23,11 +24,13 @@ export type CardProps = {
   /** Слот для действия */
   actionSlot?: React.ReactNode
   productId: string
+  productNumberId: number
 }
 
 const Card: React.FC<CardProps> = ({
   className,
   productId,
+  productNumberId,
   image,
   captionSlot,
   title,
@@ -36,6 +39,10 @@ const Card: React.FC<CardProps> = ({
   onClick,
   actionSlot,
 }) => {
+  const handleAddProductToBasket = () => {
+    addProductToBasket(productNumberId)
+  }
+
   return (
     <div onClick={onClick} className={cn(s.card, className)}>
       <Link to={routes.product.create(productId)} className={s.card__img}>
@@ -69,7 +76,11 @@ const Card: React.FC<CardProps> = ({
               </Text>
             </div>
           )}
-          {actionSlot && <div className={s.card__button}>{actionSlot}</div>}
+          {actionSlot && (
+            <div onClick={handleAddProductToBasket} className={s.card__button}>
+              {actionSlot}
+            </div>
+          )}
         </div>
       </div>
     </div>

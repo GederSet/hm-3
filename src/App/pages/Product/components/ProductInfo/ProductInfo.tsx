@@ -2,6 +2,7 @@ import { ProductType } from 'App/pages/Products'
 import cn from 'classnames'
 import Button from 'components/Button'
 import Text from 'components/Text'
+import { addProductToBasket } from 'utils/addProductToBasket'
 import s from './ProductInfo.module.scss'
 
 export type ProductInfoProps = {
@@ -10,7 +11,10 @@ export type ProductInfoProps = {
 }
 
 const ProductInfo: React.FC<ProductInfoProps> = ({ product, className }) => {
-  console.log(product)
+  const handleAddProductToBasket = () => {
+    addProductToBasket(product.id)
+  }
+
   return (
     <div className={cn(s['product-info'], className)}>
       <div className={s['product-info__img']}>
@@ -47,6 +51,7 @@ const ProductInfo: React.FC<ProductInfoProps> = ({ product, className }) => {
           <div className={s['product-info__buttons']}>
             <Button className={s['product-info_button']}>Buy Now</Button>
             <Button
+              onClick={handleAddProductToBasket}
               className={s['product-info_button']}
               buttonStyle='transparent'
             >

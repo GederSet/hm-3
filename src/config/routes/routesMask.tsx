@@ -27,4 +27,8 @@ export const routes = {
     mask: '/login',
     create: () => '/login',
   },
+  register: {
+    mask: '/register',
+    create: () => '/register',
+  },
 }

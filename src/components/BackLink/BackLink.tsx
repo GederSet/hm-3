@@ -1,7 +1,6 @@
 import cn from 'classnames'
 import ArrowDownIcon from 'components/icons/ArrowDownIcon'
-import { routes } from 'config/routes/routesMask'
-import { Link } from 'react-router'
+import { useNavigate } from 'react-router'
 import s from './BackLink.module.scss'
 
 export type BackLinkProps = {
@@ -9,11 +8,16 @@ export type BackLinkProps = {
 }
 
 const BackLink: React.FC<BackLinkProps> = ({ className }) => {
+  const navigate = useNavigate()
+
   return (
-    <Link to={routes.main.mask} className={cn(s['back-link'], className)}>
+    <button
+      onClick={() => navigate(-1)}
+      className={cn(s['back-link'], className)}
+    >
       <ArrowDownIcon className={s['back-link__arrow']} />
-      <span className={s['back-link__text']}>Назад</span>
-    </Link>
+      <span className={s['back-link__text']}>Back</span>
+    </button>
   )
 }
 

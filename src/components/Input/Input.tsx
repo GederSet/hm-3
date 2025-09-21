@@ -1,29 +1,48 @@
-import cn from 'classnames';
-import React, { useState } from 'react';
-import s from './Input.module.scss';
+import cn from 'classnames'
+import React, { useCallback, useState } from 'react'
+import s from './Input.module.scss'
 
 export type InputProps = Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
   'onChange' | 'value'
 > & {
-  value: string;
-  onChange: (value: string) => void;
-  afterSlot?: React.ReactNode;
-};
+  value: string
+  onChange: (value: string) => void
+  afterSlot?: React.ReactNode
+}
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ value, onChange, afterSlot, className, ...restProps }, ref) => {
-    const [isFocused, setIsFocused] = useState(false);
+    const [isFocused, setIsFocused] = useState(false)
 
-    const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-      onChange(event.target.value);
-    };
+    const handleChange = useCallback(
+      (event: React.ChangeEvent<HTMLInputElement>) => {
+        onChange(event.target.value)
+      },
+      [onChange]
+    )
+
+    const handleFocus = useCallback(
+      (event: React.FocusEvent<HTMLInputElement>) => {
+        setIsFocused(true)
+        restProps.onFocus?.(event)
+      },
+      [restProps]
+    )
+
+    const handleBlur = useCallback(
+      (event: React.FocusEvent<HTMLInputElement>) => {
+        setIsFocused(false)
+        restProps.onBlur?.(event)
+      },
+      [restProps]
+    )
 
     const handleClick = () => {
       if (ref && 'current' in ref && ref.current) {
-        ref.current.focus();
+        ref.current.focus()
       }
-    };
+    }
 
     return (
       <div
@@ -38,26 +57,20 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           <input
             {...restProps}
             ref={ref}
-            type="text"
+            type='text'
             className={s['custom-input__input']}
             value={value}
             onChange={handleChange}
-            onFocus={(e) => {
-              setIsFocused(true);
-              restProps.onFocus?.(e);
-            }}
-            onBlur={(e) => {
-              setIsFocused(false);
-              restProps.onBlur?.(e);
-            }}
+            onFocus={handleFocus}
+            onBlur={handleBlur}
           />
         </div>
         {afterSlot && (
           <div className={s['custom-input__block']}>{afterSlot}</div>
         )}
       </div>
-    );
+    )
   }
-);
+)
 
-export default Input;
+export default Input

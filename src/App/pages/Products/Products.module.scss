@@ -89,6 +89,9 @@
     display: flex;
     flex-direction: column;
     gap: 35px;
+    &:not(:last-child) {
+      margin-bottom: 65px;
+    }
   }
 
   // .products__counts
@@ -120,7 +123,8 @@
     margin-right: calc(-1 * var(--card-gap));
   }
 
-  &__card {
+  &__card,
+  &__card-skeleton {
     flex: 0 0 calc(33.333% - var(--card-gap));
   }
 }
@@ -159,7 +163,8 @@
       max-width: none;
     }
 
-    &__card {
+    &__card,
+    &__card-skeleton {
       flex: 0 0 calc(50% - var(--card-gap));
     }
   }
@@ -186,8 +191,15 @@
       display: none;
     }
 
-    &__card {
+    &__card,
+    &__card-skeleton {
       flex: 0 0 calc(100% - var(--card-gap));
+    }
+
+    &__wrapper {
+      &:not(:last-child) {
+        margin-bottom: 40px;
+      }
     }
   }
 }

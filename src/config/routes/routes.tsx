@@ -4,6 +4,7 @@ import Categories from 'App/pages/Categories'
 import Login from 'App/pages/Login'
 import Product from 'App/pages/Product'
 import Products from 'App/pages/Products'
+import Register from 'App/pages/Register'
 import { routes } from 'config/routes/routesMask'
 import { Navigate, type RouteObject } from 'react-router'
 import App from '../../App'
@@ -40,6 +41,10 @@ export const routesConfig: RouteObject[] = [
       {
         path: routes.login.mask,
         element: <Login />,
+      },
+      {
+        path: routes.register.mask,
+        element: <Register />,
       },
     ],
   },

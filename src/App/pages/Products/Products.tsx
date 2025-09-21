@@ -3,12 +3,19 @@ import Card from 'components/Card'
 import LoupeIcon from 'components/icons/LoupeIcon'
 import Input from 'components/Input'
 import MultiDropdown, { Option } from 'components/MultiDropdown'
-import ProductsList from 'components/ProductsList'
+import Pagination from 'components/Pagination'
+import ProductSkeleton from 'components/ProductSkeleton'
 import Text from 'components/Text'
-import { API_ENDPOINTS } from 'config/api'
-import { axiosInstance } from 'config/instance'
-import qs from 'qs'
-import React, { useEffect } from 'react'
+import { runInAction } from 'mobx'
+import { observer } from 'mobx-react-lite'
+import { useEffect } from 'react'
+import 'react-loading-skeleton/dist/skeleton.css'
+import ProductsStore from 'store/ProductsStore'
+import rootStore from 'store/RootStore'
+import { Meta } from 'utils/meta'
+import { useLocalStore } from 'utils/useLocalStore'
+import ErrorProduct from './components/ErrorProduct'
+import NullData from './components/NullData'
 import s from './Products.module.scss'
 
 export type ProductType = {
@@ -27,82 +34,40 @@ export type CategoryType = {
 }
 
 const Products = () => {
-  const [products, setProducts] = React.useState<ProductType[]>([])
-  const [productsCount, setProductsCount] = React.useState(0)
-  const [error, setError] = React.useState(false)
-  const [categories, setCategories] = React.useState<Option[]>([])
-  const [categoryValue, setCategoryValue] = React.useState<Option[]>(
-    Array.isArray(categories) ? categories : []
-  )
-  const [search, setSearch] = React.useState('')
+  const productsStore = useLocalStore(() => new ProductsStore())
+  const categories = rootStore.query.categories
+  const categoryValue = rootStore.query.categoryValue
 
-  const getProducts = async () => {
-    try {
-      const filters: any = {
-        ...(categoryValue.length > 0 && {
-          productCategory: {
-            documentId: {
-              $in: categoryValue.map((c) => c.key),
-            },
-          },
-        }),
-        ...(search && {
-          title: {
-            $containsi: search,
-          },
-        }),
-      }
-
-      const query = qs.stringify(
-        {
-          populate: ['images', 'productCategory'],
-          filters,
-        },
-        { encodeValuesOnly: true }
-      )
-
-      const { data } = await axiosInstance.get(
-        `${API_ENDPOINTS.PRODUCTS}?${query}`
-      )
-
-      setProducts(data.data)
-      setProductsCount(data.meta.pagination.total)
-    } catch (err) {
-      console.error('Ошибка при загрузке продуктов:', err)
-      setError(true)
-    }
+  const handleClear = () => {
+    runInAction(() => {
+      rootStore.query.setSearch('')
+      rootStore.query.setCategory([])
+      rootStore.query.setPagination()
+    })
   }
 
-  const getCategories = async () => {
-    try {
-      const { data } = await axiosInstance.get(API_ENDPOINTS.CATEGORIES)
-
-      const filteredOptions = data.data.map((option: CategoryType) => ({
-        key: option.documentId,
-        value: option.title,
-      }))
-      setCategories(filteredOptions)
-    } catch (err) {
-      console.error('Ошибка при загрузке категорий:', err)
-    }
+  const handleSearch = (value: string) => {
+    rootStore.query.setSearch(value)
   }
 
-  const clearFilters = () => {
-    setSearch('')
-    setCategoryValue([])
+  const handleFindProducts = () => {
+    rootStore.query.setPage(1)
+    productsStore.getProducts()
   }
 
   useEffect(() => {
-    getProducts()
-  }, [categoryValue])
-
-  useEffect(() => {
-    getCategories()
+    productsStore.getProducts()
+    rootStore.query.getCategories()
   }, [])
 
-  const productsCard = products.map((product) => (
+  const productsSkeletons = [...new Array(8)].map((_, id) => (
+    <ProductSkeleton key={id} className={s['products__card-skeleton']} />
+  ))
+
+  const productsCard = productsStore.products.map((product) => (
     <Card
       key={product.id}
+      productNumberId={product.id}
       productId={product.documentId}
       className={s.products__card}
       image={product.images[0].url}
@@ -144,19 +109,19 @@ const Products = () => {
             <Input
               placeholder='Search product'
               className={s['products__navigate-input']}
-              value={search}
-              onChange={setSearch}
+              value={(rootStore.query.getParam('search') as string) || ''}
+              onChange={handleSearch}
               afterSlot={
                 <LoupeIcon
                   className={s['products__navigate-loupe']}
                   color='secondary'
-                  onClick={getProducts}
+                  onClick={handleFindProducts}
                 />
               }
             />
             <Button
               className={s['products__navigate-button']}
-              onClick={getProducts}
+              onClick={handleFindProducts}
             >
               Find now
             </Button>
@@ -165,7 +130,9 @@ const Products = () => {
             className={s['products__multi-dropdown']}
             options={categories}
             value={categoryValue}
-            onChange={setCategoryValue}
+            onChange={(newCategories) =>
+              rootStore.query.setCategory(newCategories)
+            }
             getTitle={(categoryValue: Option[]) =>
               categoryValue.length === 0
                 ? 'Filter'
@@ -174,20 +141,47 @@ const Products = () => {
           ></MultiDropdown>
           <Button
             className={s['products__navigate-clear']}
-            onClick={clearFilters}
+            onClick={handleClear}
           >
             Clear Filters
           </Button>
         </div>
-        <ProductsList
-          title='Total products'
-          products={products}
-          count={productsCount}
-          error={error}
-        />
+        <div className={s.products__wrapper}>
+          <div className={s.products__counts}>
+            <Text
+              tag='h3'
+              weight='bold'
+              view='p-32'
+              className={s['products__count-text']}
+            >
+              Total products
+            </Text>
+            <Text
+              tag='p'
+              weight='bold'
+              view='p-20'
+              color='accent'
+              className={s.products__count}
+            >
+              {productsStore.productsCount}
+            </Text>
+          </div>
+          <div className={s.products__body}>
+            {productsStore.meta === Meta.loading ? (
+              productsSkeletons
+            ) : productsStore.meta === Meta.error ? (
+              <ErrorProduct text='Error when uploading products' />
+            ) : productsStore.productsCount === 0 ? (
+              <NullData text='Unfortunately, no products were found for the selected filters.' />
+            ) : (
+              productsCard
+            )}
+          </div>
+        </div>
+        {productsStore.productsCount !== 0 && <Pagination />}
       </div>
     </section>
   )
 }
 
-export default Products
+export default observer(Products)
